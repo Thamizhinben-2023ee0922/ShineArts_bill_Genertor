@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shine Arts – Wall Bill Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Sidebar -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">🎨</span>
+      <div>
+        <span class="logo-text">Shine Arts</span>
+        <span class="logo-sub">Wall Bill Manager</span>
+      </div>
+    </div>
+    <ul class="sidebar-nav">
+      <li><a href="#" class="nav-link active" data-page="dashboard"><span class="nav-icon">◈</span> Dashboard</a></li>
+      <li><a href="#" class="nav-link" data-page="walls"><span class="nav-icon">◧</span> All Walls</a></li>
+      <li><a href="#" class="nav-link" data-page="add"><span class="nav-icon">⊕</span> Add Wall</a></li>
+      <li><a href="#" class="nav-link admin-only" data-page="users"><span class="nav-icon">◉</span> Users</a></li>
+      <li><a href="#" class="nav-link" data-page="reports"><span class="nav-icon">⊞</span> Reports</a></li>
+      <li><a href="#" class="nav-link admin-only" data-page="settings"><span class="nav-icon">⚙</span> Settings</a></li>
+    </ul>
+    <div class="sidebar-user" id="sidebar-user"></div>
+    <div class="sidebar-footer">
+      <button class="btn-logout" id="logout-btn">⎋ Sign Out</button>
+    </div>
+  </nav>
+
+  <main class="main-content">
+    <header class="topbar">
+      <button class="hamburger" id="hamburger">☰</button>
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-right" style="display:flex;align-items:center;gap:12px;">
+        <div class="role-badge" id="role-badge"></div>
+        <div class="avatar" id="avatar">SA</div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <section class="page" id="page-dashboard">
+      <div class="page-header"><h1>Dashboard</h1><p>Overview of wall advertisement billing</p></div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Total Sites</div><div class="stat-value" id="stat-total">—</div><div class="stat-sub">Registered walls</div></div>
+        <div class="stat-card active-card"><div class="stat-label">Total Revenue</div><div class="stat-value" id="stat-revenue">—</div><div class="stat-sub">All bills</div></div>
+        <div class="stat-card rent-card"><div class="stat-label">Total Rent Paid</div><div class="stat-value" id="stat-rent">—</div><div class="stat-sub">Given to owners</div></div>
+        <div class="stat-card rate-card"><div class="stat-label">Low Wall Rate</div><div class="stat-value" id="stat-low-rate">—</div><div class="stat-sub">₹ per sq.ft</div></div>
+        <div class="stat-card rev-card"><div class="stat-label">High Wall Rate</div><div class="stat-value" id="stat-high-rate">—</div><div class="stat-sub">₹ per sq.ft</div></div>
+      </div>
+      <div class="section-card">
+        <div class="section-header"><h2>Recent Walls</h2><a href="#" class="nav-link-inline" data-page="walls">View All →</a></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Site #</th><th>Owner</th><th>Location</th><th>Total Sq.Ft</th><th>Amount</th><th>Date</th></tr></thead>
+            <tbody id="dashboard-tbody"><tr><td colspan="6" class="loading">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- WALLS LIST -->
+    <section class="page" id="page-walls">
+      <div class="page-header"><h1>All Walls</h1><p>Search and manage wall measurement records</p></div>
+      <div class="filter-bar">
+        <input type="text"   id="f-owner"    placeholder="Owner name…"  class="filter-input" />
+        <input type="text"   id="f-location" placeholder="Location…"    class="filter-input" />
+        <input type="text"   id="f-siteno"   placeholder="Site no…"     class="filter-input" style="width:110px" />
+        <input type="date"   id="f-start"    class="filter-input" />
+        <input type="date"   id="f-end"      class="filter-input" />
+        <button class="btn btn-primary"  id="apply-filters">Filter</button>
+        <button class="btn btn-ghost"    id="clear-filters">Clear</button>
+        <button class="btn btn-success admin-only" id="download-btn">⬇ Download XLSX</button>
+      </div>
+      <div class="section-card">
+        <div class="table-wrap">
+          <table class="data-table" id="walls-table">
+            <thead>
+              <tr>
+                <th>Site #</th><th>Image</th><th>Owner</th><th>Phone</th>
+                <th>Location</th><th>Date</th><th>Low Sq.Ft</th><th>High Sq.Ft</th>
+                <th>Total Sq.Ft</th><th>Amount (₹)</th><th>Rent Given (₹)</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="walls-tbody"><tr><td colspan="12" class="loading">Loading…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="pagination" id="pagination"></div>
+      </div>
+    </section>
+
+    <!-- ADD / EDIT WALL -->
+    <section class="page" id="page-add">
+      <div class="page-header"><h1 id="form-page-title">Add New Wall</h1><p>Fill in owner details and measurement rows</p></div>
+      <div class="form-card">
+        <form id="wall-form" enctype="multipart/form-data" autocomplete="off">
+          <input type="hidden" id="edit-id" />
+          <div class="form-grid">
+            <div class="form-group"><label>Site Number <span class="req">*</span></label><input type="text" id="fw-site_no" required placeholder="e.g. 11A" /></div>
+            <div class="form-group"><label>Date <span class="req">*</span></label><input type="date" id="fw-date" required /></div>
+            <div class="form-group"><label>Owner Name <span class="req">*</span></label><input type="text" id="fw-owner_name" required /></div>
+            <div class="form-group"><label>Owner Phone <span class="req">*</span></label><input type="tel" id="fw-owner_phone" required /></div>
+            <div class="form-group full"><label>Owner Address <span class="req">*</span></label><textarea id="fw-owner_address" rows="2" required></textarea></div>
+            <div class="form-group full"><label>Location / Road <span class="req">*</span></label><input type="text" id="fw-location" required /></div>
+            <div class="form-group full"><label>Ad Company Name</label><input type="text" id="fw-ad_company_name" placeholder="Name of the advertising company" /></div>
+            <div class="form-group"><label>Rent Given to Owner (₹)</label><input type="number" id="fw-rent_given" min="0" placeholder="0" /></div>
+            <div class="form-group"><label>Wall Photo</label><input type="file" id="fw-image" accept="image/*" /></div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Measurements -->
+      <div class="measurements-section" style="margin-top:20px;">
+        <h3>📐 Measurements</h3>
+        <div class="meas-table-wrap">
+          <table class="meas-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Type</th>
+                <th>Width</th>
+                <th>Height</th>
+                <th>Sq.Ft (auto)</th>
+                <th>Wall Side</th>
+                <th>Remove</th>
+              </tr>
+            </thead>
+            <tbody id="meas-tbody"></tbody>
+          </table>
+        </div>
+        <div style="display:flex;gap:10px;margin-bottom:16px;">
+          <button class="btn btn-primary btn-sm" id="add-meas-row">+ Add Row</button>
+          <button class="btn btn-ghost btn-sm"   id="add-less-row">+ Add LESS Row</button>
+        </div>
+        <div class="meas-totals" id="meas-totals">
+          <div class="meas-total-box"><div class="meas-total-label">Low Wall Sq.Ft</div><div class="meas-total-val low-color" id="tot-low">0</div></div>
+          <div class="meas-total-box"><div class="meas-total-label">High Wall Sq.Ft</div><div class="meas-total-val high-color" id="tot-high">0</div></div>
+          <div class="meas-total-box"><div class="meas-total-label">Total Sq.Ft</div><div class="meas-total-val" id="tot-total">0</div></div>
+        </div>
+      </div>
+      <div style="margin-top:20px;display:flex;gap:12px;">
+        <button class="btn btn-primary" id="save-wall-btn">💾 Save Wall</button>
+        <button class="btn btn-ghost"   id="cancel-edit-btn" style="display:none">Cancel</button>
+      </div>
+    </section>
+
+    <!-- USERS (admin only) -->
+    <section class="page" id="page-users">
+      <div class="page-header"><h1>User Management</h1><p>Admin-only: manage system users</p></div>
+      <div style="margin-bottom:16px;">
+        <button class="btn btn-primary" id="add-user-btn">+ Add User</button>
+      </div>
+      <div class="section-card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead>
+            <tbody id="users-tbody"><tr><td colspan="5" class="loading">Loading…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- REPORTS -->
+    <section class="page" id="page-reports">
+      <div class="page-header"><h1>Reports</h1><p>Download billing data</p></div>
+      <div class="reports-grid">
+        <div class="report-card">
+          <h3>📊 Full Bill Report</h3>
+          <p>Download all wall measurement records with computed billing as an Excel sheet.</p>
+          <button class="btn btn-success" id="rpt-full-btn">⬇ Download Full Report</button>
+        </div>
+        <div class="report-card">
+          <h3>📅 Date Range Report</h3>
+          <p>Filter by date range and download filtered billing data.</p>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <input type="date" id="rpt-start" class="filter-input" />
+            <input type="date" id="rpt-end"   class="filter-input" />
+            <button class="btn btn-primary" id="rpt-date-btn">⬇ Download Filtered</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS (admin only) -->
+    <section class="page" id="page-settings">
+      <div class="page-header"><h1>Settings</h1><p>Configure billing rates</p></div>
+      <div class="settings-card">
+        <h3>⚙️ Wall Advertisement Rates</h3>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:20px;">Changing rates will automatically recalculate all existing wall amounts.</p>
+        <div class="rate-row">
+          <label>Low Wall Rate (₹/sqft)</label>
+          <input type="number" id="set-low-rate" min="1" step="0.5" />
+        </div>
+        <div class="rate-row">
+          <label>High Wall Rate (₹/sqft)</label>
+          <input type="number" id="set-high-rate" min="1" step="0.5" />
+        </div>
+        <button class="btn btn-primary" id="save-rates-btn" style="margin-top:8px;">Save Rates</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Image Modal -->
+  <div class="modal-overlay" id="img-modal">
+    <div class="modal img-modal" style="max-width:700px;">
+      <div class="modal-header">
+        <h3 id="img-modal-title">Wall Image</h3>
+        <button class="modal-close" id="img-modal-close">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <img id="img-modal-img" src="" alt="Wall" style="max-width:100%;border-radius:8px;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit User Modal -->
+  <div class="modal-overlay" id="user-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="user-modal-title">Add User</h3>
+        <button class="modal-close" id="user-modal-close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group" style="margin-bottom:14px;"><label>Name</label><input type="text" id="um-name" /></div>
+        <div class="form-group" style="margin-bottom:14px;"><label>Email</label><input type="email" id="um-email" /></div>
+        <div class="form-group" style="margin-bottom:14px;"><label>Password</label><input type="password" id="um-password" placeholder="Leave blank to keep current" /></div>
+        <div class="form-group" style="margin-bottom:20px;"><label>Role</label>
+          <select id="um-role"><option value="user">User</option><option value="admin">Admin</option></select>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-primary" id="save-user-btn">Save</button>
+          <button class="btn btn-ghost"   id="cancel-user-btn">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-wrap" id="toast-wrap"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
